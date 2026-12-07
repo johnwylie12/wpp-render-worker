@@ -106,6 +106,12 @@ UNRESOLVED_TOKEN = re.compile(r"\{[A-Za-z]?\[[^\]]*\]\}|\{\{[^}]*\}\}|\{[A-Z_]{3
 # is not a truncation. The failure that shipped was a trailing comma.
 TRUNCATED_MONEY = re.compile(r"\$\s?[\d,]*,\s*(?=$|[^\d])", re.M)
 NAKED_SIGN = re.compile(r"(?<![\w$])[+−-]\s*(?=$|[^\d.\s])", re.M)
+# A spaced ASCII hyphen between two words is punctuation, not a sign:
+# "Vice President - Finance", "CFO - Ochsner Rush Health". On 2026-12-07 four
+# shelf packages failed the gate on recipient titles like these while every
+# figure on the page was complete. Only that shape is exempt: "+" and the
+# minus sign "−" between words still fail ("Change + against last year").
+WORD_DASH = re.compile(r"(?<=\w)[ \t]+-[ \t]+(?=[A-Za-z])")
 TRUNCATED_PCT = re.compile(r"\d[.,]\s*%")
 
 
@@ -191,7 +197,7 @@ def check(rendered_pdf, identity, frozen_plan=None, qr_payloads=(), priority_cou
         failures.append(f"currency stopped mid-render: {m.strip()!r}")
     for m in set(TRUNCATED_PCT.findall(text)):
         failures.append(f"percentage stopped mid-render: {m.strip()!r}")
-    if NAKED_SIGN.search(text):
+    if NAKED_SIGN.search(WORD_DASH.sub(" ", text)):
         failures.append("a change column printed a sign with no number after it")
 
     # 7 — the executive summary's priority count reconciles with what rendered

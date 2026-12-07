@@ -84,6 +84,18 @@ class GateTest(unittest.TestCase):
                                   "Change + against last year"]), IDENTITY)
         self.assertTrue(any("sign with no number" in x for x in f), f)
 
+    def test_a_spaced_hyphen_between_words_passes(self):
+        # Four shelf packages failed on titles like these on 2026-12-07.
+        for title in ["Vice President - Finance", "CFO - Ochsner Rush Health",
+                      "Director - President"]:
+            f = rg.check(self.render(self.clean_lines() + [title]), IDENTITY)
+            self.assertFalse(any("sign with no number" in x for x in f), (title, f))
+
+    def test_a_dangling_hyphen_still_fails(self):
+        f = rg.check(self.render(["Hilltop Health", "portal.wpp-us.com/htop-benchmark",
+                                  "Change vs last year -"]), IDENTITY)
+        self.assertTrue(any("sign with no number" in x for x in f), f)
+
     # THE CONTAMINATION. A Brief shipped carrying another organization's cover,
     # letter, closing and portal URL.
     def test_another_organizations_portal_path_fails(self):
