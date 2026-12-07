@@ -96,6 +96,15 @@ class GateTest(unittest.TestCase):
                                   "Change vs last year -"]), IDENTITY)
         self.assertTrue(any("sign with no number" in x for x in f), f)
 
+    def test_a_street_named_centre_passes(self):
+        # 31436 failed LAW 7 on its own address, 225 Centre St, Boston.
+        f = rg.check(self.render(self.clean_lines() + ["225 Centre St Ste 100", "Boston, MA 02119-1298"]), IDENTITY)
+        self.assertFalse(any("UK spelling" in x for x in f), f)
+
+    def test_centre_in_prose_still_fails(self):
+        f = rg.check(self.render(self.clean_lines() + ["Your cost centre carries the spend."]), IDENTITY)
+        self.assertTrue(any("'centre'" in x for x in f), f)
+
     # THE CONTAMINATION. A Brief shipped carrying another organization's cover,
     # letter, closing and portal URL.
     def test_another_organizations_portal_path_fails(self):

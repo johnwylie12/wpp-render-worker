@@ -35,6 +35,12 @@ UK_SPELLINGS = [
     "finance director",
 ]
 
+# A capitalized word that names a street, road or county ("Centre St",
+# "Centre County"). Proper nouns are exempt from LAW 7; only this shape is.
+PLACE_NAME = re.compile(
+    r"\b[A-Z][a-z]+(?=\s+(?:St|Street|Ave|Avenue|Rd|Road|Blvd|Boulevard|Dr|Drive|Pl|Place|"
+    r"Sq|Square|Ct|Court|Way|Ln|Lane|Pkwy|Parkway|Hwy|Highway|County)\b)")
+
 # LAW 8 — banned vocabulary in customer-facing copy. "savings" is banned as a
 # noun; the verbs save/saves/saved are fine, so the pattern is deliberately
 # narrow. "not a pitch" and every variant is banned outright.
@@ -156,8 +162,11 @@ def check(rendered_pdf, identity, frozen_plan=None, qr_payloads=(), priority_cou
         failures.append(f"unresolved template token in print: {m!r}")
 
     # 2 — UK spellings in the RENDERED text, which is where they hid
+    # A street or county name is a proper noun, not a spelling: "225 Centre St"
+    # is a Boston address. Those are removed before the check; prose is not.
+    low_spelling = PLACE_NAME.sub(" ", text).lower()
     for w in UK_SPELLINGS:
-        if re.search(r"\b" + re.escape(w) + r"\b", low):
+        if re.search(r"\b" + re.escape(w) + r"\b", low_spelling):
             failures.append(f"UK spelling in rendered text: {w!r} (LAW 7)")
 
     # 3 — banned vocabulary, page by page so the case-study exemption can apply
